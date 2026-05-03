@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numeria - IEP San Juan Bosco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul-bosco: #00427c;
+            --rojo-bosco: #d63031;
+            --oro-bosco: #f1c40f;
+            --verde-exito: #27ae60;
+            --blanco: #ffffff;
+            --fondo: #f0f4f8;
+            --ia-color: #8e44ad;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        .admin-toggle {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            color: #ccc;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* --- PANTALLA DE REGISTRO --- */
+        #pantalla-registro {
+            background: var(--blanco);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            z-index: 100;
+        }
+
+        .logo-sjb {
+            width: 120px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        h1 {
+            color: var(--azul-bosco);
+            font-family: 'Fredoka', sans-serif;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus { border-color: var(--azul-bosco); }
+
+        .btn-accion {
+            background-color: var(--rojo-bosco);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-ia {
+            background-color: var(--ia-color);
+            margin-top: 10px;
+        }
+
+        .btn-accion:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-accion:hover:not(:disabled) {
+            transform: scale(1.05);
+            background-color: #b02627;
+        }
+
+        /* --- PANTALLA DE JUEGO --- */
+        #pantalla-juego {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        .header-juego {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 15px 30px;
+            background: var(--azul-bosco);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+
+        .region-banner {
+            background: var(--oro-bosco);
+            color: var(--azul-bosco);
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .info-ecuacion {
+            font-size: 2.5rem;
+            color: var(--azul-bosco);
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #e2e8f0;
+            padding: 10px 40px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .container-balanza {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            background: white;
+            border-radius: 20px;
+            padding-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .base-balanza {
+            width: 24px;
+            height: 220px;
+            background: #7f8c8d;
+            position: relative;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .travesano {
+            width: 580px;
+            height: 14px;
+            background: #95a5a6;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+            border-radius: 7px;
+        }
+
+        .plato {
+            width: 160px;
+            height: 25px;
+            background: #bdc3c7;
+            position: absolute;
+            top: 160px;
+            border-radius: 0 0 80px 80px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 10px;
+        }
+
+        .plato-izq { left: -80px; }
+        .plato-der { right: -80px; }
+
+        .cuerda {
+            width: 3px;
+            height: 160px;
+            background: #7f8c8d;
+            position: absolute;
+            top: -160px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .contenido-plato {
+            position: absolute;
+            bottom: 30px;
+            display: flex;
+            flex-wrap: wrap-reverse;
+            justify-content: center;
+            width: 140px;
+            gap: 4px;
+        }
+
+        .bloque-x {
+            background-color: var(--rojo-bosco);
+            color: white;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 10px;
+            box-shadow: 0 5px 0 #9b2222;
+        }
+
+        .bloque-numero {
+            background-color: var(--oro-bosco);
+            color: var(--azul-bosco);
+            width: 38px;
+            height: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            box-shadow: 0 3px 0 #c7a40c;
+        }
+
+        .opciones-respuesta {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-opcion {
+            background: white;
+            border: 3px solid var(--azul-bosco);
+            color: var(--azul-bosco);
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-opcion:hover {
+            background: var(--azul-bosco);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        /* --- MODAL DOCENTE (REPORTE) --- */
+        #pantalla-admin {
+            display: none;
+            width: 95%;
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+            flex-direction: column;
+        }
+
+        .controles-ia {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ia-box {
+            background: #f8f0ff;
+            border: 1px solid var(--ia-color);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .tabla-reporte {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .tabla-reporte th {
+            background: var(--azul-bosco);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .tabla-reporte td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tabla-reporte tr:nth-child(even) { background: #f9f9f9; }
+
+        /* --- PANTALLA FINAL --- */
+        #pantalla-final {
+            display: none;
+            background: var(--blanco);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 600px;
+        }
+
+        #ia-comentario {
+            font-style: italic;
+            color: #555;
+            margin-top: 20px;
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* --- MODALES FEEDBACK --- */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 200;
+            width: 90%;
+            max-width: 500px;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.activo { transform: translate(-50%, -50%) scale(1); }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--ia-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 2s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="admin-toggle" onclick="toggleAdmin()">MODO DOCENTE</div>
+
+    <!-- SPRINT 1: REGISTRO -->
+    <div id="pantalla-registro">
+        <img src="http://googleusercontent.com/image_collection/image_retrieval/14181033516483050963" alt="Logo San Juan Bosco" class="logo-sjb" ondblclick="toggleAdmin()">
+        <h1>¡Hola Alquimista!</h1>
+        <p>Escribe tu nombre para entrar al Reino de Numeria</p>
+        <input type="text" id="nombre-usuario" placeholder="Escribe tu nombre..." maxlength="15">
+        <br>
+        <button id="btn-comenzar" class="btn-accion" onclick="comenzarJuego()" disabled>Conectando...</button>
+    </div>
+
+    <!-- PANTALLA DE JUEGO -->
+    <div id="pantalla-juego">
+        <div class="header-juego">
+            <div id="display-nombre">Héroe: ---</div>
+            <div id="display-reto">Reto: 1/10</div>
+            <div id="display-puntos">Cristales: 0</div>
+            <div id="display-tiempo">Tiempo: 45s</div>
+        </div>
+        <div class="region-banner" id="nombre-region">Bosque de los Valores</div>
+        <div class="info-ecuacion" id="ecuacion-texto">x + 2 = 5</div>
+        <div class="container-balanza">
+            <div class="base-balanza">
+                <div class="travesano" id="travesano">
+                    <div class="plato plato-izq" id="plato-izq">
+                        <div class="cuerda"></div>
+                        <div class="contenido-plato" id="contenido-izq"></div>
+                    </div>
+                    <div class="plato plato-der" id="plato-der">
+                        <div class="cuerda"></div>
+                        <div class="contenido-plato" id="contenido-der"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="opciones-respuesta" id="opciones"></div>
+    </div>
+
+    <!-- PANEL DOCENTE -->
+    <div id="pantalla-admin">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--azul-bosco);">Reporte de Avance - Numeria</h2>
+            <button class="btn-accion" onclick="toggleAdmin()" style="padding: 8px 20px; font-size: 0.9rem;">Cerrar Panel</button>
+        </div>
+        
+        <div class="controles-ia">
+            <button class="btn-accion btn-ia" onclick="generarReporteIA()" id="btn-reporte-ia">✨ Analizar Progreso</button>
+            <button class="btn-accion btn-ia" onclick="sugerirRetosIA()" id="btn-retos-ia" style="background:#2980b9">✨ Sugerir Retos</button>
+        </div>
+
+        <div id="ia-output" class="ia-box"></div>
+
+        <div id="resumen-estadistico" style="margin-bottom: 20px; font-size: 0.9rem; color: #666;">
+            Cargando estadísticas...
+        </div>
+        <table class="tabla-reporte">
+            <thead>
+                <tr>
+                    <th>Alumno</th>
+                    <th>Cristales</th>
+                    <th>Tiempo (s)</th>
+                    <th>Errores</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-cuerpo">
+                <tr><td colspan="6" style="text-align:center;">Cargando datos de la nube...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div id="pantalla-final">
+        <img src="http://googleusercontent.com/image_collection/image_retrieval/14181033516483050963" alt="Logo Bosco" style="width:100px;">
+        <h1 id="titulo-final">¡Misión Cumplida!</h1>
+        <p style="font-size: 1.1rem; margin: 15px 0;">Tu progreso ha sido enviado al Maestro de Numeria.</p>
+        <div style="font-size: 2.2rem; font-weight: bold; color: var(--azul-bosco);" id="puntos-final">0</div>
+        
+        <!-- Comentario IA para el alumno -->
+        <div id="ia-comentario">✨ Generando palabras del Sabio de Numeria...</div>
+        
+        <br>
+        <button class="btn-accion" onclick="location.reload()">Regresar al Inicio</button>
+    </div>
+
+    <!-- MODAL FEEDBACK -->
+    <div id="modal-feedback" class="modal">
+        <div id="feedback-icon" style="font-size: 4rem;">✨</div>
+        <h2 id="feedback-titulo">¡Bien hecho!</h2>
+        <p id="feedback-msg">Balanza equilibrada.</p>
+        <button class="btn-accion" style="margin-top: 25px; background: var(--azul-bosco);" onclick="cerrarFeedback()">Siguiente Reto</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración Firebase (Regla 1)
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'numeria-sjb';
+        const apiKey = ""; // Entorno gestionado
+
+        let usuario = "";
+        let puntos = 0;
+        let nivelActual = 0;
+        let tiempoRestante = 45;
+        let temporizador;
+        let startTime;
+        let currentUser = null;
+        let erroresTotales = 0;
+        let unsubscribeAdmin = null;
+        let datosLocales = [];
+
+        const niveles = [
+            { region: "Bosque de los Valores", x: 3, sum: 2, res: 5, op: '+', texto: "x + 2 = 5" },
+            { region: "Bosque de los Valores", x: 6, sum: 4, res: 10, op: '+', texto: "x + 4 = 10" },
+            { region: "Cueva de las Restas", x: 5, sum: 2, res: 3, op: '-', texto: "x - 2 = 3" },
+            { region: "Cueva de las Restas", x: 10, sum: 4, res: 6, op: '-', texto: "x - 4 = 6" },
+            { region: "Cumbres del Equilibrio", x: 7, sum: 5, res: 12, op: '+', texto: "x + 5 = 12" },
+            { region: "Cumbres del Equilibrio", x: 12, sum: 5, res: 7, op: '-', texto: "x - 5 = 7" },
+            { region: "Cumbres del Equilibrio", x: 9, sum: 11, res: 20, op: '+', texto: "x + 11 = 20" },
+            { region: "Reino de Oro", x: 4, sum: 15, res: 19, op: '+', texto: "x + 15 = 19" },
+            { region: "Reino de Oro", x: 20, sum: 12, res: 8, op: '-', texto: "x - 12 = 8" },
+            { region: "Reto Final", x: 13, sum: 7, res: 20, op: '+', texto: "x + 7 = 20" }
+        ];
+
+        // --- GEMINI INTEGRATION ---
+        async function callGemini(prompt, systemPrompt = "Eres el Sabio de Numeria, un tutor amable y místico.") {
+            let retries = 0;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+
+            while (retries < 5) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "El Sabio está meditando, intenta luego.";
+                } catch (e) {
+                    retries++;
+                    if (retries === 5) return "Error de conexión con el Sabio.";
+                    await new Promise(r => setTimeout(r, delays[retries-1]));
+                }
+            }
+        }
+
+        window.generarReporteIA = async () => {
+            if (datosLocales.length === 0) return alert("No hay datos para analizar.");
+            const btn = document.getElementById('btn-reporte-ia');
+            const output = document.getElementById('ia-output');
+            
+            btn.disabled = true;
+            btn.innerHTML = `<span class="loader"></span> Analizando...`;
+            output.style.display = "block";
+            output.innerHTML = "✨ El Sabio está revisando los pergaminos de la clase...";
+
+            const stats = datosLocales.map(d => `Alumno: ${d.nombre}, Puntos: ${d.puntos}, Errores: ${d.errores}, Tiempo: ${d.tiempo_seg}s`).join('\n');
+            const prompt = `Analiza estos resultados de una clase de primaria en el juego Numeria (ecuaciones básicas con balanzas):\n${stats}\n\nProporciona un resumen pedagógico breve: ¿Quién necesita ayuda? ¿Cuál es la fortaleza grupal? ¿Qué concepto reforzar?`;
+            
+            const analysis = await callGemini(prompt, "Eres un consultor pedagógico experto que analiza datos de aprendizaje.");
+            output.innerHTML = `<strong>✨ Análisis del Sabio:</strong><br>${analysis.replace(/\n/g, '<br>')}`;
+            btn.disabled = false;
+            btn.innerHTML = `✨ Analizar Progreso`;
+        };
+
+        window.sugerirRetosIA = async () => {
+            const btn = document.getElementById('btn-retos-ia');
+            const output = document.getElementById('ia-output');
+            
+            btn.disabled = true;
+            btn.innerHTML = `<span class="loader"></span> Pensando...`;
+            output.style.display = "block";
+            output.innerHTML = "✨ El Sabio está forjando nuevos desafíos...";
+
+            const prompt = `Basado en que los alumnos tienen un promedio de ${Math.round(datosLocales.reduce((acc, d) => acc + d.puntos, 0) / (datosLocales.length || 1))} puntos, sugiere 3 nuevas ecuaciones tipo 'x + a = b' o 'x - a = b' para el siguiente nivel de dificultad.`;
+            
+            const suggestions = await callGemini(prompt);
+            output.innerHTML = `<strong>✨ Sugerencias de Nuevos Retos:</strong><br>${suggestions.replace(/\n/g, '<br>')}`;
+            btn.disabled = false;
+            btn.innerHTML = `✨ Sugerir Retos`;
+        };
+
+        // --- AUTH & FIREBASE ---
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                setTimeout(initAuth, 2000);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('btn-comenzar').innerText = "¡Comenzar Misión!";
+                document.getElementById('btn-comenzar').disabled = false;
+            } else {
+                initAuth();
+            }
+        });
+
+        // --- LÓGICA DE JUEGO ---
+        window.comenzarJuego = () => {
+            const input = document.getElementById('nombre-usuario');
+            if (input.value.trim().length < 3) return;
+            usuario = input.value;
+            startTime = Date.now();
+            document.getElementById('pantalla-registro').style.display = "none";
+            document.getElementById('pantalla-juego').style.display = "flex";
+            document.getElementById('display-nombre').innerText = `Héroe: ${usuario}`;
+            cargarNivel();
+        };
+
+        const cargarNivel = () => {
+            const nivel = niveles[nivelActual];
+            document.getElementById('nombre-region').innerText = nivel.region;
+            document.getElementById('display-reto').innerText = `Reto: ${nivelActual + 1}/10`;
+            document.getElementById('ecuacion-texto').innerText = nivel.texto;
+            
+            const contIzq = document.getElementById('contenido-izq');
+            const contDer = document.getElementById('contenido-der');
+            contIzq.innerHTML = '<div class="bloque-x">x</div>';
+            contDer.innerHTML = '';
+            
+            if (nivel.op === '+') {
+                for(let i=0; i<nivel.sum; i++) contIzq.innerHTML += '<div class="bloque-numero">1</div>';
+                for(let i=0; i<nivel.res; i++) contDer.innerHTML += '<div class="bloque-numero">1</div>';
+            } else {
+                for(let i=0; i<nivel.res; i++) contDer.innerHTML += '<div class="bloque-numero">1</div>';
+                for(let i=0; i<nivel.sum; i++) contDer.innerHTML += '<div class="bloque-numero" style="background:#bdc3c7">?</div>';
+            }
+
+            const opcionesDiv = document.getElementById('opciones');
+            opcionesDiv.innerHTML = '';
+            let vals = [nivel.x, nivel.x + 2, nivel.x - 2, nivel.x + 1].filter(v => v > 0 && v <= 25);
+            vals = [...new Set(vals)].sort(() => Math.random() - 0.5);
+            
+            vals.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-opcion';
+                btn.innerText = val;
+                btn.onclick = () => verificarRespuesta(val);
+                opcionesDiv.appendChild(btn);
+            });
+
+            tiempoRestante = 45;
+            iniciarCronometro();
+            actualizarInclinacion(15);
+        };
+
+        const iniciarCronometro = () => {
+            clearInterval(temporizador);
+            temporizador = setInterval(() => {
+                tiempoRestante--;
+                document.getElementById('display-tiempo').innerText = `Tiempo: ${tiempoRestante}s`;
+                if(tiempoRestante <= 0) {
+                    clearInterval(temporizador);
+                    verificarRespuesta(-1);
+                }
+            }, 1000);
+        };
+
+        const actualizarInclinacion = (grados) => {
+            document.getElementById('travesano').style.transform = `translateX(-50%) rotate(${grados}deg)`;
+            document.querySelectorAll('.plato').forEach(p => p.style.transform = `rotate(${-grados}deg)`);
+        };
+
+        const verificarRespuesta = (valor) => {
+            const nivel = niveles[nivelActual];
+            if (valor === nivel.x) {
+                clearInterval(temporizador);
+                actualizarInclinacion(0);
+                puntos += 100 + (tiempoRestante * 5);
+                document.getElementById('display-puntos').innerText = `Cristales: ${puntos}`;
+                setTimeout(() => mostrarFeedback(true), 800);
+            } else {
+                erroresTotales++;
+                actualizarInclinacion(25);
+                setTimeout(() => actualizarInclinacion(12), 300);
+            }
+        };
+
+        const mostrarFeedback = (exito) => {
+            const modal = document.getElementById('modal-feedback');
+            modal.classList.add('activo');
+        };
+
+        window.cerrarFeedback = () => {
+            document.getElementById('modal-feedback').classList.remove('activo');
+            if (nivelActual < niveles.length - 1) {
+                nivelActual++;
+                cargarNivel();
+            } else {
+                guardarYFinalizar();
+            }
+        };
+
+        const guardarYFinalizar = async () => {
+            if (!currentUser) return;
+            document.getElementById('pantalla-juego').style.display = "none";
+            document.body.style.cursor = "wait";
+            document.getElementById('pantalla-final').style.display = "block";
+
+            const tiempoFinal = Math.floor((Date.now() - startTime) / 1000);
+            const payload = {
+                nombre: usuario,
+                uid: currentUser.uid,
+                puntos: puntos,
+                tiempo_seg: tiempoFinal,
+                errores: erroresTotales,
+                avance: "100%",
+                fecha: serverTimestamp()
+            };
+
+            // Llamada paralela a Gemini para el mensaje final
+            const commentPromise = callGemini(`El alumno ${usuario} terminó con ${puntos} puntos, ${erroresTotales} errores y en ${tiempoFinal} segundos. Dale un mensaje corto de felicitación místico.`);
+
+            try {
+                const dataRef = collection(db, 'artifacts', appId, 'public', 'data', 'resultados');
+                await addDoc(dataRef, payload);
+                document.getElementById('puntos-final').innerText = `${puntos} Cristales`;
+                
+                const comment = await commentPromise;
+                document.getElementById('ia-comentario').innerHTML = `✨ <strong>El Sabio dice:</strong> "${comment}"`;
+            } catch (e) {
+                document.getElementById('ia-comentario').innerText = "✨ ¡Increíble trabajo, Alquimista!";
+            }
+            document.body.style.cursor = "default";
+        };
+
+        // --- ADMIN ---
+        window.toggleAdmin = () => {
+            if (!currentUser) return;
+            const adminPanel = document.getElementById('pantalla-admin');
+            const registroPanel = document.getElementById('pantalla-registro');
+            const esVisible = adminPanel.style.display === "flex";
+
+            if (!esVisible) {
+                adminPanel.style.display = "flex";
+                registroPanel.style.display = "none";
+                activarSuscripcionAdmin();
+            } else {
+                adminPanel.style.display = "none";
+                registroPanel.style.display = "block";
+                if (unsubscribeAdmin) unsubscribeAdmin();
+            }
+        };
+
+        const activarSuscripcionAdmin = () => {
+            const q = collection(db, 'artifacts', appId, 'public', 'data', 'resultados');
+            unsubscribeAdmin = onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('tabla-cuerpo');
+                tbody.innerHTML = '';
+                datosLocales = [];
+                snapshot.forEach(doc => datosLocales.push(doc.data()));
+                datosLocales.sort((a, b) => (b.fecha?.seconds || 0) - (a.fecha?.seconds || 0));
+
+                if (datosLocales.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Sin datos.</td></tr>';
+                    return;
+                }
+
+                datosLocales.forEach(data => {
+                    const tr = document.createElement('tr');
+                    const fechaStr = data.fecha ? new Date(data.fecha.seconds * 1000).toLocaleDateString() : '---';
+                    tr.innerHTML = `<td><strong>${data.nombre}</strong></td><td>${data.puntos}</td><td>${data.tiempo_seg}s</td><td>${data.errores}</td><td><span style="color:var(--verde-exito)">Completo</span></td><td>${fechaStr}</td>`;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('resumen-estadistico').innerText = `Alumnos: ${datosLocales.length} | Promedio: ${Math.round(datosLocales.reduce((acc, d) => acc + d.puntos, 0) / datosLocales.length)}`;
+            });
+        };
+
+    </script>
+</body>
+</html>
